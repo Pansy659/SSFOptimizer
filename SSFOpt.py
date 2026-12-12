@@ -1,7 +1,7 @@
 import torch
 from torch import optim
 from typing import Optional, Callable
-class SSFOptimzer(optim.Optimizer):
+class SSFOptimizer(optim.Optimizer):
     def __init__(
         self,
         binary_params,
@@ -47,7 +47,7 @@ class SSFOptimzer(optim.Optimizer):
                     continue
                 grad = p.grad
                 state = self.state[p]
-                mag=torch.where(grad.sign()==p.sign(),grad*eta,0.)
+                mag=torch.where(grad.sign()==p.sign(),grad.square()*eta,0.)
 
                 
                 if "momentum" not in state:
