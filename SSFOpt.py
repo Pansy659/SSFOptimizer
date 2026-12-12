@@ -6,14 +6,18 @@ class SSFOptimzer(optim.Optimizer):
         self,
         binary_params,
         lr: float = 0.01,
-        eta: float = 0.0001,
-        n: float = 0
+        eta: float = 7.,
+        n: float = 2.
     ):
         if lr < 0.0:
             raise ValueError(
             "Invalid learning rate: {}".format(lr)
             )
-        if n <= 0:
+        if eta < 0.0:
+            raise ValueError(
+            "Negative eta {} is invalid".format(eta)
+            )
+        if n <= 0.0:
             raise ValueError(
             "given n {} is invalid; should be > 0".format(n)
             )
@@ -30,13 +34,13 @@ class SSFOptimzer(optim.Optimizer):
         for group in self.param_groups:
             params = group["params"]
 
-            y = group["lr"]
+            lr = group["lr"]
             eta = group["eta"]
             inv_n = group["inv_n"]
             flips = {}
 
             if ar is not None:
-                y = ar
+                lr = ar
 
             for param_idx, p in enumerate(params):
                 if p.grad is None:
@@ -50,16 +54,16 @@ class SSFOptimzer(optim.Optimizer):
                     state["momentum"] = torch.zeros_like(p)
                 m=state["momentum"]
                 d=mag-m
-                m.add_(y*d*((d*inv_n).square()+4*eta*d.abs()).sqrt())
+                m.add_(lr*d*((d*inv_n).square()+eta*d.abs()).sqrt())
 
                 if "inertia" not in state:
                     i=state["inertia"] = torch.empty_like(p)
-                    i.exponential_(1)
+                    i.exponential_()
                 i=state["inertia"]
-                i.sub_(m.mul(y))
+                i.sub_(m.mul(lr))
                 
                 mask= i<0
-                nu=torch.empty_like(i[mask]).exponential_(1)
+                nu=torch.empty_like(i[mask]).exponential_()
                 i[mask] = nu
                 m[mask]=eta*eta/m[mask]
                 p[mask] *= -1
