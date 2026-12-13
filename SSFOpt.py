@@ -51,7 +51,7 @@ class SSFOptimizer(optim.Optimizer):
                     state["momentum"] = torch.zeros_like(p)
                 m=state["momentum"]
                 d=mag-m
-                m.add_(lr*d*((d*inv_n).square()+eta*d.abs()).sqrt())
+                m.add_(lr*d*((d*inv_n).square()+4*eta*d.abs()).sqrt())
 
                 if "inertia" not in state:
                     i=state["inertia"] = torch.empty_like(p)
