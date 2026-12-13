@@ -17,7 +17,7 @@ class SSFOptimizer(optim.Optimizer):
             raise ValueError(
             "Negative eta {} is invalid".format(eta)
             )
-        if n = 0.0:
+        if n == 0.0:
             raise ValueError(
             "n shouldn't be 0"
             )
