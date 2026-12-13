@@ -17,9 +17,9 @@ class SSFOptimizer(optim.Optimizer):
             raise ValueError(
             "Negative eta {} is invalid".format(eta)
             )
-        if n <= 0.0:
+        if n = 0.0:
             raise ValueError(
-            "given n {} is invalid; should be > 0".format(n)
+            "n shouldn't be 0"
             )
 
         self.total_weights = {}
@@ -28,21 +28,18 @@ class SSFOptimizer(optim.Optimizer):
         super().__init__(binary_params, defaults)
 
     @torch.no_grad()
-    def step(self, closure: Optional[Callable[[], float]] = ..., ar=None):
+    def step(self, closure: Optional[Callable[[], float]] = None)->Optional[float]:
         
-
+        flips={}
         for group in self.param_groups:
             params = group["params"]
 
             lr = group["lr"]
             eta = group["eta"]
             inv_n = group["inv_n"]
-            flips = {}
 
-            if ar is not None:
-                lr = ar
-
-            for param_idx, p in enumerate(params):
+            gflips={}
+            for p in params:
                 if p.grad is None:
                     continue
                 grad = p.grad
@@ -67,8 +64,8 @@ class SSFOptimizer(optim.Optimizer):
                 i[mask] = nu
                 m[mask]=eta*eta/m[mask]
                 p[mask] *= -1
-                flips[param_idx] = mask.sum().item()
-
+                gflips[p] = mask.sum().item()
+            flips[params]=gflips
         return flips
 
     def zero_grad(self) -> None:
