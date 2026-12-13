@@ -6,7 +6,7 @@ class SSFOptimizer(optim.Optimizer):
         self,
         binary_params,
         lr: float = 0.01,
-        eta: float = 7.,
+        eta: float = 2.,
         n: float = 2.
     ):
         if lr < 0.0:
